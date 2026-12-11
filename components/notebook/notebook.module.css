@@ -1,0 +1,938 @@
+/* Caderno de capa dura folheado página a página.
+   Cores: fundo escuro #272221, texto pêssego #ffe0ce, capa verde #00381c,
+   coral #ff8370, lilás #d1adff.
+   Tipos: Big Shoulders Display (capa), Outfit (interface), Caveat (letra de mão). */
+
+.stage {
+  /* Cor da interface fora do caderno (setas, legenda, abas). */
+  --ink: #ffe0ce;
+  --g: #00381c;
+  --c: #ff8370;
+  --b: #ffe0ce;
+  --l: #d1adff;
+  --d: #272221;
+  --paper: #f1e6cf;
+  --rule: #6f8aa54d;
+  --sepia: #3a2c20;
+  --ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --pw: max(
+    130px,
+    min(400px, calc((100vw - 260px) / 2), calc((100vh - 190px) / 1.4))
+  );
+  --ph: calc(var(--pw) * 1.4);
+
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  grid-template-areas:
+    "prev book next"
+    ". cap ."
+    ". tl .";
+  justify-content: center;
+  align-content: center;
+  column-gap: clamp(8px, 3vw, 44px);
+  row-gap: 12px;
+  padding: 10px 16px 8px;
+  color: var(--ink);
+  font: 16px/1.5 var(--font-ui), system-ui, sans-serif;
+}
+
+.stage *,
+.stage *::before,
+.stage *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.stage button:focus-visible,
+.stage a:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 3px;
+}
+
+/* Livro e folhas */
+.wrap {
+  grid-area: book;
+  position: relative;
+  width: calc(var(--pw) * 2);
+  height: var(--ph);
+  margin-bottom: 14px;
+}
+
+.book {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.8s var(--ease);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Sombra que acompanha o formato real das folhas (inclusive a que está
+     virando). Uma caixa de sombra fixa por trás deixava aparecer um
+     retângulo vazio durante a abertura da capa e da contracapa. */
+  filter: drop-shadow(0 18px 22px #0009) drop-shadow(0 4px 6px #0006)
+    drop-shadow(0 0 36px #ffe0ce14);
+}
+
+.book[data-state="front"] {
+  transform: translateX(-25%);
+}
+
+.book[data-state="back"] {
+  transform: translateX(25%);
+}
+
+/* Flutuando enquanto ninguém abriu o caderno, como convite pro clique.
+   Usa `translate`/`rotate` (e não `transform`) pra não brigar com o
+   translateX do estado fechado. */
+.wrap[data-float] .book {
+  animation: float 3.6s ease-in-out infinite;
+}
+
+/* Sombra no "chão": encolhe e clareia quando o caderno sobe. Fica no
+   .wrap, que não se mexe, então parece mesmo que o livro descola. */
+.wrap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  width: calc(var(--pw) * 0.9);
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000a, transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.wrap[data-float]::after {
+  opacity: 1;
+  animation: floatShadow 3.6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -0.6deg;
+  }
+  50% {
+    translate: 0 -14px;
+    rotate: 0.6deg;
+  }
+}
+
+@keyframes floatShadow {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    scale: 0.82;
+    opacity: 0.55;
+  }
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transform: perspective(2400px) rotateY(0deg);
+  transition: transform 0.9s var(--ease);
+  cursor: pointer;
+}
+
+.flipped {
+  transform: perspective(2400px) rotateY(-180deg);
+}
+
+/* Folhas internas podem ser arrastadas (capa e contracapa não) */
+.draggable {
+  cursor: grab;
+}
+
+.book[data-dragging="true"],
+.book[data-dragging="true"] .leaf {
+  cursor: grabbing;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.front {
+  border-radius: 0 6px 6px 0;
+}
+
+.back {
+  transform: rotateY(180deg);
+  border-radius: 6px 0 0 6px;
+}
+
+.in {
+  position: absolute;
+  inset: 0;
+  padding: 10cqi 9cqi 9cqi;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Páginas de papel */
+.pg {
+  background: radial-gradient(
+      ellipse 115% 95% at 50% 45%,
+      transparent 55%,
+      #a8885233 100%
+    ),
+    radial-gradient(circle at 78% 18%, #c9a96a1a 0 9%, transparent 16%),
+    var(--paper);
+  color: var(--sepia);
+  font-family: var(--font-hand), cursive;
+}
+
+.pg .in {
+  --lh: 8cqi;
+  padding: 16cqi 9cqi 12cqi;
+  background: repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--lh) - 1px),
+      var(--rule) calc(var(--lh) - 1px) var(--lh)
+    )
+    0 -2cqi;
+}
+
+.pg.front {
+  box-shadow: inset 20px 0 24px -20px #0004, 1px 0 0 #d8c7a4,
+    2px 0 0 var(--paper), 3px 0 0 #d8c7a4;
+}
+
+.pg.back {
+  box-shadow: inset -20px 0 24px -20px #0004, -1px 0 0 #d8c7a4,
+    -2px 0 0 var(--paper), -3px 0 0 #d8c7a4;
+}
+
+.pn {
+  position: absolute;
+  bottom: 3.5cqi;
+  font: 600 max(15px, 5.5cqi) / 1 var(--font-hand), cursive;
+  color: #3a2c2099;
+}
+
+.front .pn {
+  right: 6cqi;
+}
+
+.back .pn {
+  left: 6cqi;
+}
+
+/* Capa e contracapa */
+.cover,
+.bcov {
+  background: repeating-linear-gradient(
+      45deg,
+      #ffffff07 0 2px,
+      transparent 2px 5px
+    ),
+    linear-gradient(140deg, #0b4a2a, #00381c 55%, #002a15);
+}
+
+.cover {
+  box-shadow: inset 4px 0 0 #0004;
+}
+
+.cover .in {
+  padding-right: 22cqi;
+}
+
+.cvT {
+  font: 900 27cqi / 0.84 var(--font-display), Impact, sans-serif;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+.cvS {
+  margin-top: auto;
+  font: 600 max(14px, 5.4cqi) / 1.3 var(--font-ui), sans-serif;
+  color: var(--b);
+}
+
+.band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 10cqi;
+  width: 4.5cqi;
+  background: linear-gradient(90deg, #001d0d, #0e4026 45%, #00170a);
+}
+
+.bcov .in {
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.mark {
+  width: 16cqi;
+  height: 16cqi;
+  border-radius: 50%;
+  background: var(--c);
+  display: grid;
+  place-items: center;
+  font: 900 7cqi/1 var(--font-display), sans-serif;
+  color: var(--g);
+}
+
+/* Guardas (parte de dentro da capa) */
+.end {
+  background: repeating-linear-gradient(
+      45deg,
+      #ffffff05 0 2px,
+      transparent 2px 5px
+    ),
+    linear-gradient(140deg, #0a4427, #00381c 60%, #002d17);
+}
+
+.back.end {
+  box-shadow: inset -24px 0 28px -20px #0008;
+}
+
+.front.end {
+  box-shadow: inset 24px 0 28px -20px #0008;
+}
+
+.ep {
+  position: absolute;
+  top: 4.5cqi;
+  bottom: 4.5cqi;
+  background: linear-gradient(var(--hg)),
+    repeating-linear-gradient(17deg, #7a5a2a0e 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-63deg, #ffffff1c 0 1px, transparent 1px 5px),
+    #e3d0a7;
+  box-shadow: 0 1px 3px #0007, 0 0 0 1px #00000014;
+}
+
+.back .ep {
+  left: 5cqi;
+  right: 0;
+  border-radius: 2px 0 0 2px;
+  --hg: 270deg, #5a3f1a40, transparent 22%;
+}
+
+.front .ep {
+  left: 0;
+  right: 5cqi;
+  border-radius: 0 2px 2px 0;
+  --hg: 90deg, #5a3f1a40, transparent 22%;
+}
+
+.ep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10cqi;
+  background: repeating-linear-gradient(
+      0deg,
+      #ffffff24 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(90deg, #5a40180f 0 1px, transparent 1px 3px),
+    #c9b183;
+}
+
+.back .ep::after {
+  right: 0;
+  box-shadow: -1px 0 0 #a08657, inset -14px 0 16px -12px #0007;
+}
+
+.front .ep::after {
+  left: 0;
+  box-shadow: 1px 0 0 #a08657, inset 14px 0 16px -12px #0007;
+}
+
+.pk {
+  position: absolute;
+  left: 10cqi;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  border-top: 1px solid #a98f60;
+  background: linear-gradient(180deg, #0000001c, transparent 3cqi),
+    linear-gradient(90deg, transparent 49.8%, #8a6f4226 50%, transparent 50.4%),
+    repeating-linear-gradient(17deg, #7a5a2a14 0 1px, transparent 1px 4px),
+    #d5bf92;
+  -webkit-mask: radial-gradient(circle at 50% 0, transparent 6cqi, #000 6.3cqi);
+  mask: radial-gradient(circle at 50% 0, transparent 6cqi, #000 6.3cqi);
+}
+
+/* Conteúdo das páginas */
+.ph {
+  position: relative;
+  margin: 0 1cqi;
+  background: #fbf6ea;
+  padding: 3.5cqi 3.5cqi 2cqi;
+  box-shadow: 0 8px 16px -8px #0005;
+  transform: rotate(-2.5deg);
+}
+
+.ph.r {
+  transform: rotate(2deg);
+}
+
+.ph::before {
+  content: "";
+  position: absolute;
+  top: -3.5cqi;
+  left: 50%;
+  width: 28cqi;
+  height: 7cqi;
+  transform: translateX(-50%) rotate(3deg);
+  background: #ff8370b3;
+}
+
+.ph.r::before {
+  background: #d1adffcc;
+  transform: translateX(-50%) rotate(-4deg);
+}
+
+.ph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+/* Foto de verdade: mantém a proporção do arquivo. */
+.ph img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+}
+
+.ph figcaption {
+  font: 600 max(16px, 6.5cqi) / 1.15 var(--font-hand), cursive;
+  color: #1c1917;
+  padding-top: 2.5cqi;
+}
+
+/* Vídeo em pé (celular): polaroid mais estreita, centralizada. */
+.ph.vid {
+  align-self: center;
+  width: 50%;
+  margin: 0;
+}
+
+/* Vídeo sozinho na folha (sem texto): maior e centralizado na altura. */
+.ph.vid:only-child {
+  width: 66%;
+  margin: auto 0;
+}
+
+.ph video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 464 / 832;
+  object-fit: cover;
+  background: #222;
+  /* Clique/arraste no vídeo continua virando a página. */
+  pointer-events: none;
+}
+
+/* Texto corrido embaixo da foto (página de foto com história). */
+.pg .phText {
+  margin-top: 5cqi;
+}
+
+/* Mural de fotos pequenas com fita, 2 por linha, cada uma levemente torta. */
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7cqi 5cqi;
+  margin-top: -5cqi;
+}
+
+.gallery figure {
+  position: relative;
+  margin: 0;
+  padding: 2cqi 2cqi 1cqi;
+  background: #fbf6ea;
+  box-shadow: 0 6px 12px -8px #0006, 0 1px 2px #0002;
+  transform: rotate(-2deg);
+}
+
+.gallery figure:nth-child(4n + 2) {
+  transform: rotate(2.5deg) translateY(2cqi);
+}
+
+.gallery figure:nth-child(4n + 3) {
+  transform: rotate(1.5deg);
+}
+
+.gallery figure:nth-child(4n) {
+  transform: rotate(-1.5deg) translateY(2cqi);
+}
+
+/* Fita */
+.gallery figure::before {
+  content: "";
+  position: absolute;
+  top: -2.2cqi;
+  left: 50%;
+  width: 16cqi;
+  height: 4.5cqi;
+  transform: translateX(-50%) rotate(-3deg);
+  background: #ff8370b3;
+}
+
+.gallery figure:nth-child(even)::before {
+  background: #d1adffcc;
+  transform: translateX(-50%) rotate(4deg);
+}
+
+.gallery img,
+.gallery svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+/* Foto larga: ocupa as duas colunas. */
+.gallery figure.wide {
+  grid-column: 1 / -1;
+  transform: rotate(-1deg);
+}
+
+.gallery .wide img,
+.gallery .wide svg {
+  aspect-ratio: 2 / 1;
+}
+
+/* Galeria com título em cima: sem puxar a grade pra cima. */
+.galleryTitled {
+  margin-top: 0;
+}
+
+/* Três por linha (ex.: capas de livro). */
+.gallery.cols3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6cqi 4cqi;
+}
+
+/* h2 grande abrindo a galeria: título sobe uma linha, subtítulo colado. */
+.pg h2 + .sub {
+  margin-top: 0;
+}
+
+/* Foto em pé (3:4). */
+.gallery .tall img {
+  aspect-ratio: 3 / 4;
+}
+
+/* Foto sozinha na linha, um pouco maior, centralizada. */
+.gallery figure.center {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 64%;
+  transform: rotate(2deg);
+}
+
+.gallery figcaption {
+  font: 600 max(13px, 4.6cqi) / 1.15 var(--font-hand), cursive;
+  color: #1c1917;
+  padding-top: 1.5cqi;
+}
+
+/* Foto revelada (polaroid) presa com clipe, com o texto contornando em "L". */
+.flow {
+  display: flow-root;
+}
+
+/* A página com foto clipada deixa o clipe sair pra fora da borda de cima. */
+.face:has(.snap) {
+  overflow: visible;
+}
+
+.snap {
+  position: relative;
+  float: right;
+  width: 46%;
+  /* Encosta no topo da folha (anula o padding de cima da página), pro clipe
+     prender a foto junto com a folha. */
+  margin: -16cqi -5cqi 2cqi 2.5cqi;
+  transform-origin: 50% 0;
+  /* Sem legenda: borda de baixo mais grossa, como numa polaroid. */
+  padding: 2cqi 2cqi 6cqi;
+  background: #fbf6ea;
+  box-shadow: 0 6px 12px -8px #0006, 0 1px 2px #0002;
+  transform: rotate(0.8deg);
+}
+
+.snap:has(figcaption) {
+  padding-bottom: 0;
+}
+
+/* Clipe (SVG): no viewBox 20x46 a borda da foto fica em y = 12, então o
+   topo sobe 12/46 da altura pra dobra ficar acima da foto. */
+.clip {
+  position: absolute;
+  z-index: 1;
+  top: calc(7cqi * 46 / 20 * -12 / 46);
+  left: 14%;
+  width: 7cqi;
+  height: calc(7cqi * 46 / 20);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.snap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+.snap figcaption {
+  font: 600 max(13px, 4.8cqi) / 1.6 var(--font-hand), cursive;
+  color: var(--g);
+  text-align: center;
+}
+
+.when {
+  margin-top: auto;
+  font: 600 max(16px, 6.2cqi) / var(--lh) var(--font-hand), cursive;
+  color: var(--g);
+}
+
+.yr {
+  font: 700 22cqi / calc(var(--lh) * 3) var(--font-hand), cursive;
+  color: var(--c);
+  margin-top: calc(var(--lh) * -1);
+}
+
+.pg h2,
+.pg h3 {
+  font: 700 max(20px, 9.5cqi) / var(--lh) var(--font-hand), cursive;
+  color: #1c1917;
+  margin: 0 0 var(--lh);
+  text-wrap: balance;
+}
+
+.pg h2 {
+  font-size: max(26px, 12.5cqi);
+  line-height: calc(var(--lh) * 2);
+  /* Sobe uma linha da pauta: o título de abertura começa mais no topo. */
+  margin: calc(var(--lh) * -1) 0 0;
+}
+
+.pg p {
+  font-size: max(16px, 6cqi);
+  font-weight: 500;
+  line-height: var(--lh);
+  margin: 0;
+}
+
+/* Destaque dentro do texto (ex.: chamada pras próximas páginas). */
+.pg strong {
+  font-weight: 700;
+  color: #1c1917;
+}
+
+/* Parágrafos seguidos: pula uma linha da pauta entre eles. */
+.pg p + p {
+  margin-top: var(--lh);
+}
+
+/* Título com logo do lado (ex.: UFCI-MG): logo parece um adesivo colado. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqi;
+  /* Sobe uma linha da pauta, igual ao h2 sozinho. */
+  margin-top: calc(var(--lh) * -1);
+}
+
+.pg .head h2 {
+  margin: 0;
+}
+
+.logo {
+  flex: none;
+  width: calc(var(--lh) * 1.9);
+  height: calc(var(--lh) * 1.9);
+  border-radius: 22%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transform: rotate(4deg);
+}
+
+/* Linhas menores sob o título (ex.: nome completo da faculdade). */
+.sub {
+  margin-bottom: var(--lh);
+  font: 600 max(14px, 5cqi) / var(--lh) var(--font-hand), cursive;
+  color: var(--g);
+}
+
+/* Subtítulo colado no título h3 (sem a linha em branco do meio). */
+.pg h3 + .sub {
+  margin-top: calc(var(--lh) * -1);
+}
+
+.sub span {
+  display: block;
+}
+
+/* Lista com marcador desenhado à mão; segue a pauta como os parágrafos. */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pg * + .list,
+.list + p {
+  margin-top: var(--lh);
+}
+
+.list li {
+  position: relative;
+  padding-left: 1.1em;
+  font-size: max(16px, 6cqi);
+  font-weight: 500;
+  line-height: var(--lh);
+}
+
+.list li + li {
+  margin-top: var(--lh);
+}
+
+.list li::before {
+  content: "";
+  position: absolute;
+  left: 0.2em;
+  top: calc(var(--lh) / 2 - 0.18em);
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 50%;
+  background: var(--c);
+  transform: rotate(-12deg) scaleX(1.2);
+}
+
+.tags {
+  margin-top: var(--lh);
+  font-size: max(16px, 6cqi);
+  font-weight: 600;
+  line-height: var(--lh);
+  color: var(--g);
+}
+
+/* Links no pé da página (ex.: site e código do projeto), lado a lado. */
+.lnks {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6cqi;
+}
+
+/* Nota logo abaixo dos links, sem ser empurrada pro fim da folha. */
+.lnks + .when {
+  margin-top: 0;
+}
+
+.lnk {
+  align-self: flex-start;
+  font-weight: 700;
+  font-size: max(18px, 7cqi);
+  line-height: var(--lh);
+  color: var(--g);
+  text-decoration-color: var(--c);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.ct {
+  list-style: none;
+  padding: 0;
+  margin: var(--lh) 0 0;
+}
+
+.ct a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: var(--lh);
+  color: var(--g);
+  text-decoration: none;
+  font-size: max(17px, 6.4cqi);
+  font-weight: 700;
+}
+
+.ct a span {
+  color: var(--sepia);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Sublinhado igual ao "Ver projeto", pra deixar claro que é clicável.
+     O padding dá espaço pro traço não ser cortado pelo overflow, e a
+     margem negativa devolve esse espaço pra não sair da pauta. */
+  padding-bottom: 4px;
+  margin-bottom: -4px;
+  text-decoration: underline;
+  text-decoration-color: var(--c);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.ct a:hover span {
+  color: var(--g);
+  text-decoration-thickness: 3px;
+}
+
+@container (max-width: 250px) {
+  .pg p,
+  .tags,
+  .ct a span {
+    display: none;
+  }
+}
+
+/* Navegação */
+.arr {
+  width: 48px;
+  height: 76px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  padding: 0;
+}
+
+.arr:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.arr:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.arr svg {
+  width: 16px;
+  height: 52px;
+}
+
+.prev {
+  grid-area: prev;
+}
+
+.next {
+  grid-area: next;
+}
+
+.prev,
+.next {
+  align-self: center;
+  justify-self: center;
+}
+
+.cap {
+  grid-area: cap;
+  text-align: center;
+  font: 800 clamp(20px, 2.4vw, 28px) / 1.1 var(--font-display), Impact,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  align-self: center;
+  /* Guarda a altura mesmo sem legenda (capa fechada), pra nada pular. */
+  min-height: 1.1em;
+}
+
+.tl {
+  grid-area: tl;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+
+.tl button {
+  font: 500 15px/1 var(--font-ui), sans-serif;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 99px;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.tl button:hover {
+  opacity: 1;
+}
+
+.tl button[aria-current="true"] {
+  background: var(--b);
+  color: var(--d);
+  opacity: 1;
+}
+
+/* Celular: setas abaixo do caderno (versão mobile ainda vai ser repensada) */
+@media (max-width: 600px) {
+  .stage {
+    --pw: max(
+      130px,
+      min(calc((100vw - 32px) / 2), calc((100vh - 230px) / 1.4))
+    );
+    grid-template-columns: 52px minmax(0, 1fr) 52px;
+    grid-template-areas:
+      "book book book"
+      "prev cap next"
+      "tl tl tl";
+    column-gap: 4px;
+  }
+
+  .wrap {
+    justify-self: center;
+  }
+
+  .arr {
+    height: 56px;
+  }
+
+  .tl button {
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .stage *::before,
+  .stage *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
