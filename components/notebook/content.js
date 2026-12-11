@@ -280,7 +280,7 @@ export const CHAPTERS = [
             center: true,
             src: "/photos/machado-de-assis.jpg",
             alt: "Ilustração de Machado de Assis num livro antigo",
-            note: "olha que ilustração foda do Machado de Assis",
+            note: "Gostei dessa ilustração do Machado de Assis",
           },
         ],
       },
