@@ -1,0 +1,33 @@
+/* Botão vazado (borda + texto pêssego) com ícone usado nos cantos da página (Versão antiga,
+   Blog, Livros) e no "Voltar" das páginas em construção. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid #ffe0ce59;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #ffe0ce;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.pill:hover {
+  background-color: #ff83701a;
+  border-color: #ff8370;
+  color: #ff8370;
+}
+
+.pill:focus-visible {
+  outline: 2px solid #ff8370;
+  outline-offset: 2px;
+}
+
+.icon {
+  flex-shrink: 0;
+}

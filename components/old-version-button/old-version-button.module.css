@@ -1,0 +1,60 @@
+.button {
+  composes: pill from "../pill-link/pill-link.module.css";
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 50;
+}
+
+.icon {
+  composes: icon from "../pill-link/pill-link.module.css";
+}
+
+/* Tooltip */
+.tooltip {
+  z-index: 100;
+  max-width: 290px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: #ffe0ce;
+  color: #272221;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.35),
+    0 4px 10px -4px rgba(0, 0, 0, 0.2);
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  animation: tooltipIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tooltipTitle {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tooltipText {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #272221cc;
+}
+
+.tooltipArrow {
+  fill: #ffe0ce;
+}
+
+@keyframes tooltipIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    animation: none;
+  }
+}

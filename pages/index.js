@@ -1,31 +1,31 @@
-import { Header } from "./../components/header/header.js";
-import { Main } from "./../components/main/main.js";
-import { Projects } from "../components/projects/projects.js";
-import { ContactMe } from "../components/contact/contact.js";
-import Clarity from "../node_modules/@microsoft/clarity";
-import { useEffect } from "react";
+import Head from "next/head";
+import { OldVersionButton } from "../components/old-version-button/old-version-button.js";
+import { Notebook } from "../components/notebook/notebook.js";
+import { TopLinks } from "../components/top-links/top-links.js";
 
-export default function Root() {
-  useEffect(() => {
-    const projectId = process.env.NEXT_PUBLIC_CLARITY_ID;
-    Clarity.init(projectId);
-  }, []);
-
+export default function Home() {
   return (
     <>
+      <Head>
+        <title>João Pedro | Portfólio</title>
+      </Head>
+
       <style jsx global>{`
-        * {
+        html,
+        body {
+          height: 100%;
+        }
+
+        body {
           margin: 0;
-          padding: 0;
-          box-sizing: border-box;
-          font-family: sans-serif;
+          background: #272221;
+          overflow-x: clip;
         }
       `}</style>
 
-      <Header />
-      <Main />
-      <Projects />
-      <ContactMe />
+      <OldVersionButton />
+      <TopLinks />
+      <Notebook />
     </>
   );
 }
