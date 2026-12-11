@@ -578,24 +578,6 @@ export function Notebook() {
     <main
       className={cx(styles.stage, display.variable, hand.variable, ui.variable)}
     >
-      <button
-        type="button"
-        className={cx(styles.arr, styles.prev)}
-        aria-label="Página anterior"
-        disabled={f === 0}
-        onClick={() => stepNow(-1)}
-      >
-        <svg
-          viewBox="0 0 16 52"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        >
-          <path d="M14 2 3 26l11 24" />
-        </svg>
-      </button>
-
       <div className={styles.wrap} data-float={touched ? undefined : ""}>
         <div
           ref={bookRef}
@@ -644,24 +626,6 @@ export function Notebook() {
           })}
         </div>
       </div>
-
-      <button
-        type="button"
-        className={cx(styles.arr, styles.next)}
-        aria-label="Próxima página"
-        disabled={f === N}
-        onClick={() => stepNow(1)}
-      >
-        <svg
-          viewBox="0 0 16 52"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        >
-          <path d="m2 2 11 24L2 50" />
-        </svg>
-      </button>
 
       <div className={styles.cap} aria-live="polite">
         {CAPTIONS[f]}
