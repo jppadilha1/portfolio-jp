@@ -4,7 +4,7 @@
    Tipos: Big Shoulders Display (capa), Outfit (interface), Caveat (letra de mão). */
 
 .stage {
-  /* Cor da interface fora do caderno (setas, legenda, abas). */
+  /* Cor da interface fora do caderno (legenda, abas). */
   --ink: #ffe0ce;
   --g: #00381c;
   --c: #ff8370;
@@ -25,14 +25,12 @@
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: auto auto auto;
   grid-template-areas:
-    "prev book next"
-    ". cap ."
-    ". tl .";
+    "book"
+    "cap"
+    "tl";
   justify-content: center;
   align-content: center;
-  column-gap: clamp(8px, 3vw, 44px);
   row-gap: 12px;
   padding: 10px 16px 8px;
   color: var(--ink);
@@ -816,47 +814,6 @@
 }
 
 /* Navegação */
-.arr {
-  width: 48px;
-  height: 76px;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  padding: 0;
-}
-
-.arr:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-}
-
-.arr:disabled {
-  opacity: 0.2;
-  cursor: default;
-}
-
-.arr svg {
-  width: 16px;
-  height: 52px;
-}
-
-.prev {
-  grid-area: prev;
-}
-
-.next {
-  grid-area: next;
-}
-
-.prev,
-.next {
-  align-self: center;
-  justify-self: center;
-}
-
 .cap {
   grid-area: cap;
   text-align: center;
@@ -899,27 +856,17 @@
   opacity: 1;
 }
 
-/* Celular: setas abaixo do caderno (versão mobile ainda vai ser repensada) */
+/* Celular (versão mobile ainda vai ser repensada) */
 @media (max-width: 600px) {
   .stage {
     --pw: max(
       130px,
       min(calc((100vw - 32px) / 2), calc((100vh - 230px) / 1.4))
     );
-    grid-template-columns: 52px minmax(0, 1fr) 52px;
-    grid-template-areas:
-      "book book book"
-      "prev cap next"
-      "tl tl tl";
-    column-gap: 4px;
   }
 
   .wrap {
     justify-self: center;
-  }
-
-  .arr {
-    height: 56px;
   }
 
   .tl button {

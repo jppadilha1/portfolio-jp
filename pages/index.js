@@ -1,7 +1,6 @@
 import Head from "next/head";
 import { OldVersionButton } from "../components/old-version-button/old-version-button.js";
 import { Notebook } from "../components/notebook/notebook.js";
-import { TopLinks } from "../components/top-links/top-links.js";
 
 export default function Home() {
   return (
@@ -24,7 +23,6 @@ export default function Home() {
       `}</style>
 
       <OldVersionButton />
-      <TopLinks />
       <Notebook />
     </>
   );
