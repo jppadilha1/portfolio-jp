@@ -8,9 +8,13 @@ export function OldVersionButton() {
     <Tooltip.Provider delayDuration={150}>
       <Tooltip.Root>
         <Tooltip.Trigger asChild>
-          <Link href="/versao-antiga" className={styles.button}>
+          <Link
+            href="/versao-antiga"
+            className={styles.button}
+            aria-label="Versão antiga"
+          >
             <NailIcon className={styles.icon} />
-            <span>Versão antiga</span>
+            <span className={styles.label}>Versão antiga</span>
           </Link>
         </Tooltip.Trigger>
 

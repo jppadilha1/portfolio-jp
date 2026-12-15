@@ -53,6 +53,20 @@
   }
 }
 
+/* Celular deitado: o caderno sobe até o topo, então o botão vira só o
+   ícone, pra não cobrir a capa. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .button {
+    top: 12px;
+    left: 12px;
+    padding: 8px;
+  }
+
+  .label {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tooltip {
     animation: none;
