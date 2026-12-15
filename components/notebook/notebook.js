@@ -314,9 +314,10 @@ const SIDES = [
       </>
     ),
   },
-  { kind: "end", content: <div className={styles.ep} /> },
+  { kind: "end", skip: true, content: <div className={styles.ep} /> },
   ...PAGES.map(({ page, n }) => ({
     kind: "pg",
+    skip: page.type === "blank",
     content: (
       <>
         <PageBody page={page} n={n} />
@@ -326,6 +327,7 @@ const SIDES = [
   })),
   {
     kind: "end",
+    skip: true,
     content: (
       <div className={styles.ep}>
         <div className={styles.pk} />
@@ -363,11 +365,23 @@ const CAPTIONS = Array.from({ length: N + 1 }, (_, f) => {
   return CHAPTERS[chapterAt(f)]?.label ?? "";
 });
 
-const STOPS = CHAPTERS.map((ch, chapter) => ({
-  label: ch.label,
-  chapter,
-  f: spreadOf(PAGES.find((p) => p.chapter === chapter).n),
-}));
+const STOPS = CHAPTERS.map((ch, chapter) => {
+  const { n } = PAGES.find((p) => p.chapter === chapter);
+  return { label: ch.label, chapter, f: spreadOf(n), side: n % 2 ? "r" : "l" };
+});
+
+// Celular em pé: uma página por vez (mesma media query do CSS).
+const SINGLE_QUERY = "(max-width: 599px) and (orientation: portrait)";
+
+// No modo de uma página, a ordem de leitura: cada lado de folha vira uma
+// parada { f, side }. O lado k fica na dupla k / 2 (direita) se k é par,
+// ou (k + 1) / 2 (esquerda) se é ímpar. Guardas e páginas em branco ficam
+// de fora: não têm nada pra ler.
+const VIEWS = SIDES.flatMap((s, k) =>
+  s.skip
+    ? []
+    : [k % 2 ? { f: (k + 1) / 2, side: "l" } : { f: k / 2, side: "r" }]
+);
 
 export function Notebook() {
   // f = quantas folhas já foram viradas (0 = fechado, N = contracapa)
@@ -386,6 +400,27 @@ export function Notebook() {
   // Arrasto em andamento: { i, d, x0, pointerId, started, progress }
   const drag = useRef(null);
   const turnSound = useRef(null);
+  // Modo de uma página por vez (celular em pé) e qual lado da dupla aparece.
+  const [single, setSingle] = useState(false);
+  const singleRef = useRef(false);
+  const [side, setSide] = useState("r");
+  const sideRef = useRef("r");
+
+  useEffect(() => {
+    const mq = window.matchMedia(SINGLE_QUERY);
+    const sync = () => {
+      singleRef.current = mq.matches;
+      setSingle(mq.matches);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const showSide = useCallback((s) => {
+    sideRef.current = s;
+    setSide(s);
+  }, []);
 
   // Barulho de folha. Cada virada toca uma cópia (podem se sobrepor ao
   // pular várias páginas) com velocidade um pouco diferente, pra não soar
@@ -450,12 +485,26 @@ export function Notebook() {
     [step]
   );
 
+  // Avança/volta uma página. Com duas páginas na tela, vira uma folha; com
+  // uma só, anda pela lista VIEWS: às vezes só desliza pro outro lado da
+  // mesma dupla, às vezes vira a folha também.
   const stepNow = useCallback(
     (d) => {
       clearTimeout(goTimer.current);
-      step(d);
+      if (!singleRef.current) {
+        step(d);
+        return;
+      }
+      const f = fRef.current;
+      let v = VIEWS.findIndex((view) => view.f === f && view.side === sideRef.current);
+      if (v < 0) v = VIEWS.findIndex((view) => view.f >= f);
+      const target = VIEWS[v + d];
+      if (!target) return;
+      showSide(target.side);
+      setTouched(true);
+      if (target.f !== f) go(target.f);
     },
-    [step]
+    [step, go, showSide]
   );
 
   useEffect(() => {
@@ -477,6 +526,8 @@ export function Notebook() {
     swiped.current = false;
     drag.current = null;
 
+    // Com uma página só, folhear é por toque ou deslize (onPointerUp).
+    if (singleRef.current) return;
     if (e.button !== 0 || e.target.closest("a")) return;
     const face = e.target.closest("[data-side]");
     if (!face) return;
@@ -568,6 +619,12 @@ export function Notebook() {
     }
     const face = e.target.closest("[data-side]");
     if (!face) return;
+    // Uma página só: toque na metade direita avança, na esquerda volta.
+    if (singleRef.current) {
+      const box = bookRef.current.parentElement.getBoundingClientRect();
+      stepNow(e.clientX >= box.left + box.width / 2 ? 1 : -1);
+      return;
+    }
     stepNow(face.dataset.side === "front" ? 1 : -1);
   };
 
@@ -583,6 +640,7 @@ export function Notebook() {
           ref={bookRef}
           className={styles.book}
           data-state={state}
+          data-focus={single ? side : undefined}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -637,7 +695,11 @@ export function Notebook() {
             key={stop.label}
             type="button"
             aria-current={String(stop.chapter === currentChapter)}
-            onClick={() => go(stop.f)}
+            onClick={() => {
+              clearTimeout(goTimer.current);
+              showSide(stop.side);
+              go(stop.f);
+            }}
           >
             {stop.label}
           </button>
